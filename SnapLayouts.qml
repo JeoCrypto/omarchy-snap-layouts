@@ -10,6 +10,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import qs.Commons
 
 Item {
   id: root
@@ -176,9 +177,9 @@ Item {
       id: card
       anchors.horizontalCenter: parent.horizontalCenter
       y: root.opened ? 40 : 24
-      width: row.width + 24
-      height: row.height + 24 + hint.height + 6
-      radius: 16
+      width: row.width + Style.space(24)
+      height: row.height + Style.space(24) + hint.height + Style.space(6)
+      radius: Style.space(16)
       color: Qt.rgba(root.bg.r, root.bg.g, root.bg.b, 0.82)
       border.width: 0.5
       border.color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.14)
@@ -189,8 +190,8 @@ Item {
 
       Row {
         id: row
-        x: 12; y: 12
-        spacing: 8
+        x: Style.space(12); y: Style.space(12)
+        spacing: Style.space(8)
 
         Repeater {
           model: root.templates
@@ -200,12 +201,13 @@ Item {
             required property var modelData
             required property int index
             readonly property bool active: root.selected === index
-            width: 112
-            height: 96
+            // Wide enough for its label in the shell font, tall enough for thumb + label.
+            width: Math.max(Style.space(112), tileLabel.implicitWidth + Style.space(16))
+            height: tileLabel.y + tileLabel.height + Style.space(10)
 
             Rectangle {
               anchors.fill: parent
-              radius: 10
+              radius: Style.space(10)
               color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, tile.active ? 0.12 : (hover.hovered ? 0.07 : 0))
             }
 
@@ -223,8 +225,8 @@ Item {
             // Miniature of the layout; each zone is clickable
             Item {
               id: thumb
-              x: 12; y: 10
-              width: 88; height: 54
+              x: Math.round((tile.width - width) / 2); y: Style.space(10)
+              width: Style.space(88); height: Style.space(54)
 
               Repeater {
                 model: tile.modelData.zones
@@ -233,9 +235,9 @@ Item {
                   required property int index
                   x: Math.round(modelData[0] * thumb.width) + 1
                   y: Math.round(modelData[1] * thumb.height) + 1
-                  width: Math.round((modelData[0] + modelData[2]) * thumb.width) - Math.round(modelData[0] * thumb.width) - 2
-                  height: Math.round((modelData[1] + modelData[3]) * thumb.height) - Math.round(modelData[1] * thumb.height) - 2
-                  radius: 3
+                  width: Math.round((modelData[0] + modelData[2]) * thumb.width) - Math.round(modelData[0] * thumb.width) - Style.space(2)
+                  height: Math.round((modelData[1] + modelData[3]) * thumb.height) - Math.round(modelData[1] * thumb.height) - Style.space(2)
+                  radius: Style.space(3)
                   readonly property bool lit: tile.active ? index === root.selectedZone : index === tile.modelData.main
                   color: lit
                     ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, tile.active ? 0.95 : 0.7)
@@ -246,8 +248,8 @@ Item {
                     visible: tile.active && root.zoneMode
                     text: parent.index + 1
                     color: parent.lit ? root.bg : root.fg
-                    font.family: "sans-serif"
-                    font.pixelSize: 12
+                    font.family: Style.font.family
+                    font.pixelSize: Style.font.body
                     font.bold: true
                   }
 
@@ -269,12 +271,13 @@ Item {
             }
 
             Text {
+              id: tileLabel
               anchors.horizontalCenter: parent.horizontalCenter
-              y: 74
+              y: thumb.y + thumb.height + Style.space(10)
               text: (tile.index + 1) + "  " + root.t[tile.modelData.key]
               color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, tile.active ? 1 : 0.7)
-              font.family: "sans-serif"
-              font.pixelSize: 11
+              font.family: Style.font.family
+              font.pixelSize: Style.font.bodySmall
             }
 
           }
@@ -284,11 +287,11 @@ Item {
       Text {
         id: hint
         anchors.horizontalCenter: parent.horizontalCenter
-        y: row.y + row.height + 2
+        y: row.y + row.height + Style.space(6)
         text: root.zoneMode ? root.t.zoneHint : root.t.hint
         color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.5)
-        font.family: "sans-serif"
-        font.pixelSize: 11
+        font.family: Style.font.family
+        font.pixelSize: Style.font.bodySmall
       }
     }
   }
